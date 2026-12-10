@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Marcus Baw
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Text must be coloured with --brand-primary or --brand-ink, the tokens a
+# profile keeps dark enough to read. --brand-accent and --brand-highlight are
+# often light brand colours (for example Koloki teal #42b7b1 is 2.4:1 on
+# white), so they may colour borders, rules and decoration, but text only
+# where it is not read: list markers and the slide progress bar.
+
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+offenders="$(awk '
+  /\{/ { selector = $0; sub(/\{.*/, "", selector); gsub(/^[ \t]+|[ \t]+$/, "", selector) }
+  /^[ \t]*color:[ \t]*var\(--brand-(accent|highlight)\)/ {
+    if (selector !~ /::marker|\.progress/) print FILENAME ":" FNR ": " selector
+  }
+' "$root"/styles/*.css)"
+
+if [[ -n "$offenders" ]]; then
+  printf 'style-contrast test failed: text coloured with --brand-accent or --brand-highlight:\n%s\n' "$offenders" >&2
+  exit 1
+fi

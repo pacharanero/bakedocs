@@ -107,7 +107,7 @@ h2 {
 }
 
 h3 {
-  color: var(--brand-highlight);
+  color: var(--brand-primary);
   font-size: 12pt;
   margin: 14pt 0 5pt;
 }

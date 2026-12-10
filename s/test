@@ -24,6 +24,7 @@ pandoc "${markdown_files[@]}" \
   --output=/dev/null \
   "$@"
 
+tests/style-contrast
 tests/command-surface
 tests/installation
 tests/release-installation
