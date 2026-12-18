@@ -87,8 +87,6 @@ local function validate_attributes(element)
 end
 
 function Meta(meta)
-  local changed = false
-
   pandoc.Pandoc({}, meta):walk({
     Image = function()
       error('images are not permitted in document metadata')
@@ -138,7 +136,6 @@ function Meta(meta)
 
   if meta.lang == nil and meta.language ~= nil then
     meta.lang = meta.language
-    changed = true
   end
   if meta.lang ~= nil then
     local language = pandoc.utils.stringify(meta.lang)
@@ -166,13 +163,10 @@ function Meta(meta)
         error('logo resource is not a supported image within the 10 MiB limit')
       end
       meta.logo = pandoc.MetaString(pandoc.mediabag.make_data_uri(mime_type, contents))
-      changed = true
     end
   end
 
-  if changed then
-    return meta
-  end
+  return meta
 end
 
 function Image(image)

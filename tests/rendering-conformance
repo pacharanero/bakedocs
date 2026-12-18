@@ -119,6 +119,21 @@ while IFS= read -r line; do
 done < <(sed '1,2d' "$pdf_fonts")
 ((font_count > 0)) || fail 'PDF contains no fonts'
 
+# R14: language promotion and local logo embedding both masked lost style headers.
+cp -R "$root/examples/brands/example" "$temp_dir/logo-free"
+sed '/^logo:/d' "$root/examples/brands/example/brand.yml" > "$temp_dir/logo-free/brand.yml"
+sed '/^language:/d' "$root/fixtures/document.md" > "$temp_dir/logo-free.md"
+"$root/bakedocs" html "$temp_dir/logo-free.md" logo-free \
+  --brands-dir "$temp_dir" --offline --output "$temp_dir/logo-free.html" > /dev/null
+assert_contains '--brand-primary: #26374a' "$temp_dir/logo-free.html"
+"$root/bakedocs" pdf "$temp_dir/logo-free.md" logo-free \
+  --brands-dir "$temp_dir" --offline --output "$temp_dir/logo-free.pdf" > /dev/null
+pdfinfo "$temp_dir/logo-free.pdf" > "$temp_dir/logo-free-info.txt"
+pdffonts "$temp_dir/logo-free.pdf" > "$temp_dir/logo-free-fonts.txt"
+assert_contains '(A4)' "$temp_dir/logo-free-info.txt"
+assert_contains 'AtkinsonHyperlegibleNext-Bold' "$temp_dir/logo-free-fonts.txt"
+assert_contains 'AtkinsonHyperlegibleNext-Regular' "$temp_dir/logo-free-fonts.txt"
+
 fallback_root="$temp_dir/fallback-brands"
 mkdir -p "$fallback_root"
 cp -R "$root/examples/brands/example" "$fallback_root/fallback"
